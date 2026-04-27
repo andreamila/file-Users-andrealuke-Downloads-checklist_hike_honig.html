@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hike / Honig</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F5F1EC; font-family: 'DM Sans', sans-serif; min-height: 100vh; padding: 28px 18px 50px; }
+  .container { max-width: 480px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { font-family: 'Playfair Display', serif; font-size: 24px; color: #2C2520; margin-bottom: 3px; }
+  .subtitle { font-size: 11px; color: #9A8E84; text-transform: uppercase; letter-spacing: 0.1em; }
+  .progress-wrap { background: #E3DDD6; border-radius: 99px; height: 3px; margin: 14px 0 24px; overflow: hidden; }
+  .progress-bar { height: 100%; background: #7B6E63; border-radius: 99px; transition: width 0.3s ease; width: 0%; }
+  .count { text-align: center; font-size: 12px; color: #9A8E84; margin-bottom: 20px; }
+  .count strong { color: #7B6E63; }
+  .list { display: flex; flex-direction: column; gap: 2px; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: #FDFAF7; border: 1px solid #E8E2DA; border-radius: 6px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; transition: background 0.12s; }
+  .item:active { background: #F0EAE2; }
+  .item.checked { background: #EDE8E2; border-color: #D8D0C6; }
+  .check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #C0B4A8; background: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.12s; }
+  .item.checked .check { background: #7B6E63; border-color: #7B6E63; }
+  .check-icon { display: none; color: white; font-size: 11px; }
+  .item.checked .check-icon { display: block; }
+  .name { font-size: 14px; color: #2C2520; flex: 1; transition: color 0.12s; }
+  .item.checked .name { color: #A89F97; text-decoration: line-through; text-decoration-color: #C0B4A8; }
+  .badge { font-size: 10px; font-weight: 500; background: #F3EDE5; color: #9A8E84; border-radius: 99px; padding: 2px 8px; flex-shrink: 0; white-space: nowrap; }
+  .item.checked .badge { opacity: 0.5; }
+  .num { font-size: 11px; color: #C0B4A8; width: 16px; flex-shrink: 0; text-align: right; }
+  .reset { display: block; margin: 22px auto 0; background: none; border: 1px solid #C0B4A8; color: #9A8E84; font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 20px; border-radius: 99px; cursor: pointer; transition: all 0.15s; }
+  .reset:hover { background: #EDE8E2; color: #7B6E63; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Hike / Honig</h1>
+    <div class="subtitle">Guest Checklist</div>
+    <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
+    <div class="count" id="count"><strong>0</strong> of 12 checked in</div>
+  </header>
+  <div class="list" id="list"></div>
+  <button class="reset" onclick="reset()">Reset All</button>
+</div>
+<script>
+const guests = [
+  { name: "Kelli Best", badge: null },
+  { name: "David Best", badge: null },
+  { name: "Jennifer Brother", badge: "Vegetarian" },
+  { name: "Connie Hanley", badge: null },
+  { name: "James Hanley", badge: null },
+  { name: "Brad Kaisersatt", badge: null },
+  { name: "Kate Kaisersatt", badge: null },
+  { name: "Pete Kleinjan", badge: null },
+  { name: "Katherine Kleinjan", badge: null },
+  { name: "Kelly Leonard", badge: null },
+  { name: "Marc Lyons", badge: null },
+  { name: "Tammy Lyons", badge: "Vegetarian" },
+];
+let checked = new Set();
+function render() {
+  const list = document.getElementById('list');
+  list.innerHTML = guests.map((g, i) => `
+    <div class="item${checked.has(i) ? ' checked' : ''}" onclick="toggle(${i})">
+      <span class="num">${i+1}</span>
+      <div class="check"><span class="check-icon">✓</span></div>
+      <span class="name">${g.name}</span>
+      ${g.badge ? `<span class="badge">${g.badge}</span>` : ''}
+    </div>`).join('');
+  const pct = (checked.size / guests.length) * 100;
+  document.getElementById('bar').style.width = pct + '%';
+  document.getElementById('count').innerHTML = `<strong>${checked.size}</strong> of ${guests.length} checked in`;
+}
+function toggle(i) { checked.has(i) ? checked.delete(i) : checked.add(i); render(); }
+function reset() { checked.clear(); render(); }
+render();
+</script>
+</body>
+</html>
